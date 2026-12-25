@@ -71,7 +71,7 @@
   }
   .db-footer {
     text-align: center; font-size: 0.76rem; color: #868e96;
-    border-top: 1px solid #f1f3f5; padding-top: 10px; margin-top: 2px;
+    border-top: 1px solid #f1f3f5; padding-top: 10px; margin-top: 2px; line-height: 1.5;
   }
   .db-footer.warn { color: #e67700; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px; }
@@ -150,20 +150,36 @@
   </div>
 </div>
 
+<!-- 1. 정답 출제용 DB 모듈 -->
 <script src="./db.js"></script>
+<!-- 2. 국어사전 전체 입력 허용 사전 모듈 (kr_korean.csv 기반) -->
+<script src="./dict.js"></script>
 <script>
   const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxi2CUodmJmjrlZxUHgqDwE8_t1Pgri7wzirgwpZXs4Jfk4hLXqNsSTyIHJE5ZVwjDK/exec";
 
-  const hasExternalDb = (typeof window.RAW_DB !== 'undefined' && Array.isArray(window.RAW_DB) && window.RAW_DB.length > 0);
-  const ACTIVE_DB = hasExternalDb
+  const hasAnswerDb = (typeof window.RAW_DB !== 'undefined' && Array.isArray(window.RAW_DB) && window.RAW_DB.length > 0);
+  const ANSWER_DB = hasAnswerDb
     ? window.RAW_DB
     : [["사과","ㅅㅏㄱㅗㅏ"],["하늘","ㅎㅏㄴㅡㄹ"],["바다","ㅂㅏㄷㅏ"]];
 
+  const hasDictDb = (typeof window.DICT_JAMO !== 'undefined' && Array.isArray(window.DICT_JAMO) && window.DICT_JAMO.length > 0);
+
+  // 입력 허용 집합: 정답 DB + 국어사전 허용 사전(dict.js) 통합
+  const VALID_JAMO_SET = new Set(ANSWER_DB.map(item => item[1]));
+  if (hasDictDb) {
+    for (let i = 0; i < window.DICT_JAMO.length; i++) {
+      VALID_JAMO_SET.add(window.DICT_JAMO[i]);
+    }
+  }
+
   const dbFooter = document.getElementById('dbFooter');
-  if (hasExternalDb) {
-    dbFooter.textContent = '📚 적용된 단어 DB: ' + ACTIVE_DB.length.toLocaleString() + '개 (db.js)';
+  if (hasAnswerDb && hasDictDb) {
+    dbFooter.innerHTML = '🎯 출제 단어: <b>' + ANSWER_DB.length.toLocaleString() + '개</b> (db.js)  |  📖 입력 허용 사전: <b>' + VALID_JAMO_SET.size.toLocaleString() + '개</b> (dict.js)';
+  } else if (hasAnswerDb) {
+    dbFooter.innerHTML = '🎯 출제 단어: <b>' + ANSWER_DB.length.toLocaleString() + '개</b> (db.js)  |  ⚠️ dict.js 미연결 (출제 DB만 허용)';
+    dbFooter.classList.add('warn');
   } else {
-    dbFooter.textContent = '⚠️ db.js 미연결 — 임시 기본 단어 ' + ACTIVE_DB.length + '개 사용 중';
+    dbFooter.innerHTML = '⚠️ db.js 미연결 — 임시 기본 단어 ' + ANSWER_DB.length + '개 사용 중';
     dbFooter.classList.add('warn');
   }
 
@@ -174,7 +190,6 @@
   ];
 
   const MAX_ATTEMPTS = 5;
-  const VALID_JAMO_SET = new Set(ACTIVE_DB.map(item => item[1]));
 
   let currentUser = null;
   let userStats = { played: 0, solved: 0, totalAttempts: 0 };
@@ -206,7 +221,7 @@
   }
 
   function pickNewWord() {
-    const item = ACTIVE_DB[Math.floor(Math.random() * ACTIVE_DB.length)];
+    const item = ANSWER_DB[Math.floor(Math.random() * ANSWER_DB.length)];
     targetWord = item[0];
     targetJamo = item[1].split('');
     currentSlots = Array(targetJamo.length).fill(null);
@@ -373,7 +388,7 @@
     if (gameOver) return;
     if (currentSlots.some(v => v === null)) { triggerShake(); showBanner('err', '⚠️ 빈 칸을 모두 채운 뒤 제출해 주세요.'); return; }
     const guessStr = currentSlots.join('');
-    if (!VALID_JAMO_SET.has(guessStr)) { triggerShake(); showBanner('err', '⚠️ 단어 DB에 없는 단어입니다. 다른 단어를 입력해 주세요.'); return; }
+    if (!VALID_JAMO_SET.has(guessStr)) { triggerShake(); showBanner('err', '⚠️ 국어사전에 없는 단어입니다. 다른 단어를 입력해 주세요.'); return; }
 
     hideBanner();
     const resultRow = evaluateGuess(currentSlots, targetJamo);
