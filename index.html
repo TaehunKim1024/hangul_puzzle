@@ -1,697 +1,657 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>한글 자모 추리 퍼즐</title>
-<style>
-  :root {
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #cbd5e1;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --green: #16a34a;
-    --yellow: #eab308;
-    --gray: #94a3b8;
-    --danger: #dc2626;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 12px;
-    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
-    background: var(--bg); color: var(--text);
-    display: flex; justify-content: center; min-height: 100vh;
-  }
-  .container {
-    width: 100%; max-width: 520px;
-    background: var(--card); border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-    padding: 16px; display: flex; flex-direction: column; gap: 12px;
-  }
-  .header {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .title { font-size: 1.2rem; font-weight: 800; margin: 0; }
-  .header-btns { display: flex; gap: 6px; }
-  .btn-sm {
-    border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-    padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-    cursor: pointer; display: flex; align-items: center; gap: 4px;
-  }
-  .btn-sm:hover { background: #e2e8f0; }
-  .btn-rank { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>한글 자모 추리 퍼즐</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: #f4f6f9; color: #1e293b;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%; max-width: 480px;
+      background: #ffffff; border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+    }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
+    }
+    .title { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .top-btns { display: flex; gap: 6px; align-items: center; }
+    .pill-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn:active { transform: scale(0.97); }
+    .status-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f1f5f9; border-radius: 10px; padding: 8px 12px;
+      font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 12px;
+    }
+    .board { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .row { display: flex; gap: 6px; justify-content: center; }
+    .cell {
+      flex: 1; max-width: 52px; aspect-ratio: 1 / 1;
+      border: 2px solid #cbd5e1; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; font-weight: 800; background: #fff; color: #0f172a;
+      user-select: none; transition: all 0.15s;
+    }
+    .cell.active-row { border-color: #94a3b8; }
+    .cell.filled { border-color: #3b82f6; background: #eff6ff; }
+    .cell.drag-over { border-color: #2563eb; background: #dbeafe; transform: scale(1.06); }
+    .cell.correct { background: #22c55e; border-color: #22c55e; color: #fff; }
+    .cell.present { background: #eab308; border-color: #eab308; color: #fff; }
+    .cell.absent { background: #94a3b8; border-color: #94a3b8; color: #fff; }
 
-  .stats-bar {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
-    padding: 10px 6px; text-align: center;
-  }
-  .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--text); }
-  .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .msg-box {
+      min-height: 24px; text-align: center; font-size: 13px; font-weight: 700;
+      color: #dc2626; margin-bottom: 10px;
+    }
+    .msg-box.ok { color: #16a34a; }
 
-  .history-header {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.82rem; color: var(--muted); font-weight: 600;
-  }
-  .history-list {
-    display: flex; flex-direction: column; gap: 6px;
-    min-height: 185px; max-height: 230px; overflow-y: auto;
-    padding: 6px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;
-  }
-  .history-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 6px; background: #fff; padding: 5px 8px; border-radius: 8px;
-    border: 1px solid #e2e8f0;
-  }
-  .history-tiles { display: flex; gap: 4px; flex: 1; justify-content: center; }
-  .h-tile {
-    width: 30px; height: 32px; border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 0.95rem; color: #fff;
-  }
-  .h-tile.green { background: var(--green); }
-  .h-tile.yellow { background: var(--yellow); }
-  .h-tile.gray { background: var(--gray); }
-  .h-word { font-size: 0.8rem; font-weight: 700; color: var(--muted); min-width: 48px; text-align: right; }
+    .action-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .btn {
+      flex: 1; padding: 11px 8px; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-clear { background: #e2e8f0; color: #334155; }
+    .btn-giveup { background: #fee2e2; color: #b91c1c; }
+    .btn-submit { background: #2563eb; color: #fff; flex: 1.5; }
+    .btn-next { background: #16a34a; color: #fff; width: 100%; font-size: 15px; }
 
-  .input-header {
-    display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted);
-  }
-  .slots {
-    display: flex; justify-content: center; gap: 6px; margin: 4px 0;
-  }
-  .slot {
-    width: 44px; height: 48px; border: 2px dashed #94a3b8; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.25rem; font-weight: 800; background: #fff;
-    cursor: pointer; user-select: none; transition: all 0.12s;
-  }
-  .slot.filled { border-style: solid; border-color: var(--primary); background: #eff6ff; }
-  .slot.active { box-shadow: 0 0 0 3px rgba(37,99,235,0.2); border-color: var(--primary); }
+    .keyboard { display: flex; flex-direction: column; gap: 6px; touch-action: none; user-select: none; }
+    .kb-row { display: flex; gap: 5px; justify-content: center; }
+    .key {
+      flex: 1; height: 42px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 17px; font-weight: 800; color: #1e293b;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: none; user-select: none;
+    }
+    .key.correct { background: #22c55e; border-color: #22c55e; color: #fff; }
+    .key.present { background: #eab308; border-color: #eab308; color: #fff; }
+    .key.absent { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; }
 
-  .msg-box {
-    min-height: 36px; border-radius: 8px; padding: 8px 10px;
-    font-size: 0.88rem; font-weight: 700; text-align: center;
-    display: none; align-items: center; justify-content: center;
-  }
-  .msg-box.show { display: flex; }
-  .msg-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-  .msg-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-  .msg-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .ghost-tile {
+      position: fixed; z-index: 9999; pointer-events: none;
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #2563eb; color: #fff; font-size: 22px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+      transform: translate(-50%, -50%);
+    }
 
-  .action-btns {
-    display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px;
-  }
-  .action-btns.ended {
-    grid-template-columns: 1fr;
-  }
-  .btn {
-    padding: 11px 8px; border-radius: 10px; font-size: 0.92rem; font-weight: 800;
-    cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text);
-  }
-  .btn:hover { background: #f1f5f9; }
-  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-next { background: var(--green); color: #fff; border-color: var(--green); font-size: 1rem; }
-  .btn-next:hover { background: #15803d; }
+    .footer-db {
+      margin-top: 14px; padding-top: 10px; border-top: 1px solid #e2e8f0;
+      text-align: center; font-size: 11px; color: #64748b; font-weight: 600;
+    }
+    .footer-db.warn { color: #d97706; }
 
-  .keyboard {
-    display: flex; flex-direction: column; gap: 6px; margin-top: 4px;
-  }
-  .kb-row {
-    display: flex; justify-content: center; gap: 4px;
-  }
-  .key {
-    flex: 1; max-width: 44px; height: 44px;
-    border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
-    font-size: 1.05rem; font-weight: 800; color: var(--text);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; user-select: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-  .key:active { transform: scale(0.95); }
-  .key.green { background: var(--green); color: #fff; border-color: var(--green); }
-  .key.yellow { background: var(--yellow); color: #fff; border-color: var(--yellow); }
-  .key.gray { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; }
-
-  .db-footer {
-    margin-top: 6px; padding-top: 8px; border-top: 1px solid #e2e8f0;
-    text-align: center; font-size: 0.78rem; color: var(--muted); font-weight: 600;
-  }
-
-  /* Modals */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    width: 100%; max-width: 400px; background: #fff; border-radius: 16px;
-    padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-  }
-  .modal h2 { margin: 0 0 8px 0; font-size: 1.15rem; }
-  .modal p { margin: 0 0 14px 0; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
-  .input-field {
-    width: 100%; padding: 11px 12px; border: 1px solid var(--border);
-    border-radius: 10px; font-size: 0.95rem; margin-bottom: 10px; outline: none;
-  }
-  .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
-  .rank-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
-  .rank-table th, .rank-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: center; }
-  .rank-table th { background: #f8fafc; color: var(--muted); font-weight: 700; }
-</style>
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1000;
+    }
+    .modal {
+      width: 100%; max-width: 380px; background: #fff; border-radius: 16px;
+      padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin: 0 0 8px 0; font-size: 18px; }
+    .modal p { margin: 0 0 14px 0; font-size: 13px; color: #475569; line-height: 1.5; }
+    .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .input-group input {
+      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 14px; outline: none;
+    }
+    .input-group input:focus { border-color: #2563eb; }
+    .rank-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
+    .rank-table th, .rank-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+    .rank-table th { background: #f8fafc; color: #475569; font-weight: 700; }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <h1 class="title">한글 자모 퍼즐</h1>
-    <div class="header-btns">
-      <button class="btn-sm" id="loginOpenBtn">👤 로그인</button>
-      <button class="btn-sm btn-rank" id="rankOpenBtn">🏆 리더보드</button>
+  <div class="container">
+    <div class="top-bar">
+      <div class="title">🧩 한글 자모 추리</div>
+      <div class="top-btns">
+        <button class="pill-btn" id="btnRank">🏆 리더보드</button>
+        <button class="pill-btn" id="btnUser">👤 로그인</button>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <span id="slotInfo">길이: -칸</span>
+      <span id="attemptInfo">남은 기회: 5 / 5회</span>
+    </div>
+
+    <div class="board" id="board"></div>
+    <div class="msg-box" id="msgBox"></div>
+
+    <div class="action-bar" id="playActions">
+      <button class="btn btn-clear" id="btnClear">지우기</button>
+      <button class="btn btn-giveup" id="btnGiveup">포기</button>
+      <button class="btn btn-submit" id="btnSubmit">정답 제출</button>
+    </div>
+    <div class="action-bar hidden" id="nextActions">
+      <button class="btn btn-next" id="btnNext">다음 문제 ▶</button>
+    </div>
+
+    <div class="keyboard" id="keyboard"></div>
+    <div class="footer-db" id="footerDb">데이터 불러오는 중...</div>
+  </div>
+
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <h3>👤 계정 로그인 / 신규 등록</h3>
+      <p>처음 입력하는 계정명은 즉시 등록되며, 계정에 푼 단어 이력과 점수가 자동 저장됩니다.</p>
+      <form id="loginForm">
+        <div class="input-group">
+          <input type="text" id="loginName" placeholder="계정명 (닉네임)" autocomplete="username" required />
+          <input type="password" id="loginPw" placeholder="비밀번호 (4자리 이상)" autocomplete="current-password" required />
+        </div>
+        <div class="msg-box" id="loginMsg"></div>
+        <button type="submit" class="btn btn-submit" style="width:100%;" id="btnLoginSubmit">접속하기</button>
+      </form>
     </div>
   </div>
 
-  <div class="stats-bar">
-    <div>
-      <div class="stat-val" id="statAvg">0.0회</div>
-      <div class="stat-lbl">평균 정답횟수</div>
+  <div class="modal-backdrop hidden" id="rankModal">
+    <div class="modal">
+      <h3>🏆 실시간 리더보드</h3>
+      <p style="font-size:12px;">정답률(%) 높은 순 → 평균 시도 횟수 낮은 순</p>
+      <div style="max-height:300px; overflow-y:auto;">
+        <table class="rank-table">
+          <thead>
+            <tr><th>순위</th><th>계정명</th><th>플레이</th><th>정답률</th><th>평균시도</th></tr>
+          </thead>
+          <tbody id="rankBody"><tr><td colspan="5">불러오는 중...</td></tr></tbody>
+        </table>
+      </div>
+      <button class="btn btn-clear" style="width:100%;" id="btnCloseRank">닫기</button>
     </div>
-    <div>
-      <div class="stat-val" id="statPlayed">0개</div>
-      <div class="stat-lbl">누적 플레이</div>
-    </div>
-    <div>
-      <div class="stat-val" id="statRate">0.0%</div>
-      <div class="stat-lbl">정답률</div>
-    </div>
   </div>
 
-  <div class="history-header">
-    <span>추리 히스토리</span>
-    <span id="attemptCounter">시도: 0 / 5</span>
-  </div>
-  <div class="history-list" id="historyList"></div>
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUSaweHNiCjCh79INXu3UrNtVM9ynUX3YGPYXDG59pqo-WW40Km26LVIxG0bmytPKf/exec";
+    const FALLBACK_DB = [
+      ["사과", "ㅅㅏㄱㅗㅏ"],
+      ["도깨비", "ㄷㅗㄱㄱㅐㅂㅣ"],
+      ["해바라기", "ㅎㅐㅂㅏㄹㅏㄱㅣ"]
+    ];
+    const MAX_ATTEMPTS = 5;
+    const KB_ROWS = [
+      ["ㅂ","ㅈ","ㄷ","ㄱ","ㅅ","ㅛ","ㅕ","ㅑ","ㅐ","ㅔ"],
+      ["ㅁ","ㄴ","ㅇ","ㄹ","ㅎ","ㅗ","ㅓ","ㅏ","ㅣ"],
+      ["ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ"]
+    ];
 
-  <div class="input-header">
-    <span>정답 입력 칸</span>
-    <span>드래그 또는 탭하여 입력</span>
-  </div>
-  <div class="slots" id="slotsContainer"></div>
+    let WORD_DB = [];
+    let ALLOWED_SET = new Set();
+    let isExternalDbLoaded = false;
 
-  <div class="msg-box" id="msgBox"></div>
+    let currentUser = null;
+    let currentTarget = null;
+    let currentGuess = [];
+    let history = [];
+    let gameOver = false;
+    let keyStates = {};
 
-  <div class="action-btns" id="actionBtns">
-    <button class="btn" id="clearBtn">지우기</button>
-    <button class="btn" id="giveUpBtn">포기</button>
-    <button class="btn btn-primary" id="submitBtn">정답 제출</button>
-  </div>
-
-  <div class="keyboard" id="keyboard"></div>
-
-  <div class="db-footer" id="dbFooter">⏳ 단어 DB 및 사전 불러오는 중...</div>
-</div>
-
-<!-- Login Modal -->
-<div class="modal-backdrop open" id="loginModal">
-  <div class="modal">
-    <h2>계정 로그인 / 신규 등록</h2>
-    <p>사용하실 <b>계정명(닉네임)</b>과 <b>비밀번호</b>를 입력하세요.<br>처음 입력하는 계정명은 즉시 신규 등록되며, 기존 계정명은 비밀번호 확인 후 기록을 불러옵니다.</p>
-    <form id="loginForm">
-      <input type="text" class="input-field" id="loginName" placeholder="계정명 (예: 홍길동)" autocomplete="username" required>
-      <input type="password" class="input-field" id="loginPw" placeholder="비밀번호 (4자리 이상)" autocomplete="current-password" required>
-      <div class="msg-box msg-err" id="loginErr" style="margin-bottom:10px;"></div>
-      <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%; padding:12px;">접속하기</button>
-    </form>
-  </div>
-</div>
-
-<!-- Leaderboard Modal -->
-<div class="modal-backdrop" id="rankModal">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h2 style="margin:0;">🏆 실시간 리더보드</h2>
-      <button class="btn-sm" id="rankCloseBtn">닫기 ✕</button>
-    </div>
-    <div id="rankBody" style="max-height:320px; overflow-y:auto;">불러오는 중...</div>
-  </div>
-</div>
-
-<script>
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyaTc6xoS4se8yhzemeRf8snQLsMhstC5d0m0mDQjH9p5Kt0HdomtJqlNq6Cklgiitk/exec";
-
-const FALLBACK_DB = [
-  ["사과", "ㅅㅏㄱㅗㅏ"],
-  ["하늘", "ㅎㅏㄴㅡㄹ"],
-  ["바다", "ㅂㅏㄷㅏ"]
-];
-
-let WORD_DB = [];
-let ALLOWED_SET = new Set();
-let currentUser = null; // { name, password, played, solved, totalAttempts }
-let targetWord = "";
-let targetJamo = [];
-let currentInput = [];
-let activeSlot = 0;
-let attempts = [];
-let gameOver = false;
-let keyStates = {};
-
-const KB_ROWS = [
-  ["ㅂ","ㅈ","ㄷ","ㄱ","ㅅ","ㅛ","ㅕ","ㅑ"],
-  ["ㅁ","ㄴ","ㅇ","ㄹ","ㅎ","ㅗ","ㅓ","ㅏ","ㅣ"],
-  ["ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ"]
-];
-
-function loadExternalScripts(callback) {
-  const ts = Date.now();
-  let loadedCount = 0;
-  let dbConnected = false;
-  let dictConnected = false;
-
-  function checkDone() {
-    loadedCount++;
-    if (loadedCount < 2) return;
-
-    // Resolve WORD_DB from any possible global variable name
-    let rawList = null;
-    if (typeof EXTERNAL_WORD_DB !== "undefined" && Array.isArray(EXTERNAL_WORD_DB)) {
-      rawList = EXTERNAL_WORD_DB;
-    } else if (Array.isArray(window.EXTERNAL_WORD_DB)) {
-      rawList = window.EXTERNAL_WORD_DB;
-    } else if (Array.isArray(window.RAW_DB)) {
-      rawList = window.RAW_DB;
-    } else if (typeof RAW_DB !== "undefined" && Array.isArray(RAW_DB)) {
-      rawList = RAW_DB;
-    }
-
-    if (rawList && rawList.length > 0) {
-      WORD_DB = rawList;
-      dbConnected = true;
-    } else {
-      WORD_DB = FALLBACK_DB;
-    }
-
-    // Build ALLOWED_SET from WORD_DB + optional dict.js
-    WORD_DB.forEach(item => {
-      if (Array.isArray(item) && item[1]) ALLOWED_SET.add(item[1]);
-    });
-
-    let dictList = null;
-    if (typeof EXTERNAL_DICT_JAMO !== "undefined" && Array.isArray(EXTERNAL_DICT_JAMO)) {
-      dictList = EXTERNAL_DICT_JAMO;
-    } else if (Array.isArray(window.EXTERNAL_DICT_JAMO)) {
-      dictList = window.EXTERNAL_DICT_JAMO;
-    }
-
-    if (dictList && dictList.length > 0) {
-      dictList.forEach(j => ALLOWED_SET.add(j));
-      dictConnected = true;
-    }
-
-    const footer = document.getElementById("dbFooter");
-    if (dbConnected && dictConnected) {
-      footer.style.color = "#16a34a";
-      footer.textContent = `🎯 출제 단어: ${WORD_DB.length.toLocaleString()}개 (db.js) | 📖 입력 허용 사전: ${ALLOWED_SET.size.toLocaleString()}개 (dict.js)`;
-    } else if (dbConnected) {
-      footer.style.color = "#2563eb";
-      footer.textContent = `🎯 출제 단어: ${WORD_DB.length.toLocaleString()}개 (db.js) | 📖 입력 허용: 출제 단어 동일`;
-    } else {
-      footer.style.color = "#d97706";
-      footer.textContent = `⚠️ db.js 미연결 — 임시 기본 단어 ${WORD_DB.length}개 사용 중`;
-    }
-
-    callback();
-  }
-
-  const s1 = document.createElement("script");
-  s1.src = `db.js?v=${ts}`;
-  s1.onload = checkDone;
-  s1.onerror = checkDone;
-  document.body.appendChild(s1);
-
-  const s2 = document.createElement("script");
-  s2.src = `dict.js?v=${ts}`;
-  s2.onload = checkDone;
-  s2.onerror = checkDone;
-  document.body.appendChild(s2);
-}
-
-function initGame() {
-  const pick = WORD_DB[Math.floor(Math.random() * WORD_DB.length)];
-  targetWord = pick[0];
-  targetJamo = pick[1].split("");
-  currentInput = new Array(targetJamo.length).fill("");
-  activeSlot = 0;
-  attempts = [];
-  gameOver = false;
-  keyStates = {};
-  hideMsg();
-  renderActionButtons();
-  renderHistory();
-  renderSlots();
-  renderKeyboard();
-}
-
-function renderActionButtons() {
-  const box = document.getElementById("actionBtns");
-  if (gameOver) {
-    box.className = "action-btns ended";
-    box.innerHTML = `<button class="btn btn-next" id="nextBtn">다음 문제 ▶</button>`;
-    document.getElementById("nextBtn").addEventListener("click", initGame);
-  } else {
-    box.className = "action-btns";
-    box.innerHTML = `
-      <button class="btn" id="clearBtn">지우기</button>
-      <button class="btn" id="giveUpBtn">포기</button>
-      <button class="btn btn-primary" id="submitBtn">정답 제출</button>
-    `;
-    document.getElementById("clearBtn").addEventListener("click", handleClear);
-    document.getElementById("giveUpBtn").addEventListener("click", handleGiveUp);
-    document.getElementById("submitBtn").addEventListener("click", handleSubmit);
-  }
-}
-
-function renderSlots() {
-  const container = document.getElementById("slotsContainer");
-  container.innerHTML = "";
-  currentInput.forEach((ch, idx) => {
-    const div = document.createElement("div");
-    div.className = "slot" + (ch ? " filled" : "") + (!gameOver && idx === activeSlot ? " active" : "");
-    div.textContent = ch;
-    div.addEventListener("click", () => {
-      if (gameOver) return;
-      if (currentInput[idx]) {
-        currentInput[idx] = "";
-        activeSlot = idx;
-      } else {
-        activeSlot = idx;
-      }
-      renderSlots();
-    });
-    div.addEventListener("dragover", e => e.preventDefault());
-    div.addEventListener("drop", e => {
-      e.preventDefault();
-      if (gameOver) return;
-      const key = e.dataTransfer.getData("text/plain");
-      if (key) {
-        currentInput[idx] = key;
-        activeSlot = Math.min(targetJamo.length - 1, idx + 1);
-        renderSlots();
-      }
-    });
-    container.appendChild(div);
-  });
-}
-
-function renderKeyboard() {
-  const kb = document.getElementById("keyboard");
-  kb.innerHTML = "";
-  KB_ROWS.forEach(row => {
-    const rDiv = document.createElement("div");
-    rDiv.className = "kb-row";
-    row.forEach(k => {
-      const btn = document.createElement("div");
-      btn.className = "key" + (keyStates[k] ? " " + keyStates[k] : "");
-      btn.textContent = k;
-      btn.draggable = true;
-      btn.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", k));
-      btn.addEventListener("click", () => {
-        if (gameOver) return;
-        currentInput[activeSlot] = k;
-        const nextEmpty = currentInput.findIndex((v, i) => i > activeSlot && !v);
-        if (nextEmpty !== -1) activeSlot = nextEmpty;
-        else if (activeSlot < targetJamo.length - 1) activeSlot++;
-        renderSlots();
+    function loadScriptDynamic(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = src + "?v=" + Date.now();
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
       });
-      rDiv.appendChild(btn);
-    });
-    kb.appendChild(rDiv);
-  });
-}
-
-function renderHistory() {
-  document.getElementById("attemptCounter").textContent = `시도: ${attempts.length} / 5`;
-  const list = document.getElementById("historyList");
-  list.innerHTML = "";
-  attempts.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "history-row";
-    const tiles = document.createElement("div");
-    tiles.className = "history-tiles";
-    item.jamos.forEach((j, idx) => {
-      const t = document.createElement("div");
-      t.className = "h-tile " + item.colors[idx];
-      t.textContent = j;
-      tiles.appendChild(t);
-    });
-    row.appendChild(tiles);
-    list.appendChild(row);
-  });
-  list.scrollTop = list.scrollHeight;
-}
-
-function handleClear() {
-  if (gameOver) return;
-  if (currentInput[activeSlot]) {
-    currentInput[activeSlot] = "";
-  } else if (activeSlot > 0) {
-    activeSlot--;
-    currentInput[activeSlot] = "";
-  }
-  renderSlots();
-}
-
-function evaluateGuess(guess, answer) {
-  const n = answer.length;
-  const colors = new Array(n).fill("gray");
-  const used = new Array(n).fill(false);
-
-  for (let i = 0; i < n; i++) {
-    if (guess[i] === answer[i]) {
-      colors[i] = "green";
-      used[i] = true;
     }
-  }
-  for (let i = 0; i < n; i++) {
-    if (colors[i] === "green") continue;
-    const found = answer.findIndex((ch, idx) => !used[idx] && ch === guess[i]);
-    if (found !== -1) {
-      colors[i] = "yellow";
-      used[found] = true;
+
+    async function initDataAndGame() {
+      await loadScriptDynamic("db.js");
+      await loadScriptDynamic("dict.js");
+
+      const rawList = window.EXTERNAL_WORD_DB || window.RAW_DB || (typeof EXTERNAL_WORD_DB !== "undefined" ? EXTERNAL_WORD_DB : null);
+      if (Array.isArray(rawList) && rawList.length > 0) {
+        WORD_DB = rawList;
+        isExternalDbLoaded = true;
+      } else {
+        WORD_DB = FALLBACK_DB;
+        isExternalDbLoaded = false;
+      }
+
+      WORD_DB.forEach(item => {
+        if (Array.isArray(item) && item[1]) ALLOWED_SET.add(item[1]);
+      });
+
+      const extDict = window.EXTERNAL_DICT_JAMO || (typeof EXTERNAL_DICT_JAMO !== "undefined" ? EXTERNAL_DICT_JAMO : null);
+      if (Array.isArray(extDict)) {
+        extDict.forEach(jamo => ALLOWED_SET.add(jamo));
+      }
+
+      updateFooterInfo();
+      buildKeyboard();
+      bindEvents();
     }
-  }
-  return colors;
-}
 
-function handleSubmit() {
-  if (gameOver) return;
-  if (currentInput.some(v => !v)) {
-    showMsg("빈 칸을 모두 채워주세요.", "err");
-    return;
-  }
-  const jamoStr = currentInput.join("");
-  if (!ALLOWED_SET.has(jamoStr)) {
-    showMsg("사전에 등록되지 않은 자모 조합입니다.", "err");
-    return;
-  }
-
-  hideMsg();
-  const colors = evaluateGuess(currentInput, targetJamo);
-  attempts.push({ jamos: [...currentInput], colors });
-
-  currentInput.forEach((k, idx) => {
-    const c = colors[idx];
-    if (c === "green") keyStates[k] = "green";
-    else if (c === "yellow" && keyStates[k] !== "green") keyStates[k] = "yellow";
-    else if (!keyStates[k]) keyStates[k] = "gray";
-  });
-
-  renderHistory();
-  renderKeyboard();
-
-  const isWin = colors.every(c => c === "green");
-  if (isWin) {
-    gameOver = true;
-    showMsg(`🎉 정답입니다! (${attempts.length}회 만에 성공) — ${targetWord}`, "ok");
-    recordResult(true, attempts.length);
-    renderActionButtons();
-    renderSlots();
-    return;
-  }
-
-  if (attempts.length >= 5) {
-    gameOver = true;
-    showMsg(`😢 5회 기회를 모두 사용했습니다. 정답: ${targetWord} (${targetJamo.join("")})`, "err");
-    recordResult(false, 5);
-    renderActionButtons();
-    renderSlots();
-    return;
-  }
-
-  currentInput = new Array(targetJamo.length).fill("");
-  activeSlot = 0;
-  renderSlots();
-}
-
-function handleGiveUp() {
-  if (gameOver) return;
-  gameOver = true;
-  showMsg(`🏳️ 포기하셨습니다. 정답: ${targetWord} (${targetJamo.join("")})`, "info");
-  recordResult(false, 5);
-  renderActionButtons();
-  renderSlots();
-}
-
-function showMsg(txt, type) {
-  const box = document.getElementById("msgBox");
-  box.textContent = txt;
-  box.className = `msg-box show msg-${type}`;
-}
-function hideMsg() {
-  const box = document.getElementById("msgBox");
-  box.className = "msg-box";
-}
-
-function updateStatsUI() {
-  if (!currentUser) return;
-  const { played, solved, totalAttempts } = currentUser;
-  const avg = solved > 0 ? (totalAttempts / solved).toFixed(1) : "0.0";
-  const rate = played > 0 ? ((solved / played) * 100).toFixed(1) : "0.0";
-  document.getElementById("statAvg").textContent = `${avg}회`;
-  document.getElementById("statPlayed").textContent = `${played}개`;
-  document.getElementById("statRate").textContent = `${rate}%`;
-}
-
-async function recordResult(isWin, usedAttempts) {
-  if (!currentUser) return;
-  currentUser.played += 1;
-  if (isWin) {
-    currentUser.solved += 1;
-    currentUser.totalAttempts += usedAttempts;
-  }
-  updateStatsUI();
-
-  if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("http")) return;
-  try {
-    const q = new URLSearchParams({
-      action: "update",
-      name: currentUser.name,
-      password: currentUser.password,
-      played: currentUser.played,
-      solved: currentUser.solved,
-      totalAttempts: currentUser.totalAttempts
-    });
-    await fetch(`${GOOGLE_SCRIPT_URL}?${q.toString()}`);
-  } catch (e) {}
-}
-
-// Login Form Handling (Enter & Mobile Keyboard friendly)
-document.getElementById("loginName").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    document.getElementById("loginPw").focus();
-  }
-});
-
-document.getElementById("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const name = document.getElementById("loginName").value.trim();
-  const password = document.getElementById("loginPw").value.trim();
-  const errBox = document.getElementById("loginErr");
-  const btn = document.getElementById("loginSubmitBtn");
-
-  errBox.className = "msg-box msg-err";
-  if (!name || !password) {
-    errBox.textContent = "계정명과 비밀번호를 모두 입력해 주세요.";
-    errBox.classList.add("show");
-    return;
-  }
-
-  if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("http")) {
-    currentUser = { name, password, played: 0, solved: 0, totalAttempts: 0 };
-    document.getElementById("loginOpenBtn").textContent = `👤 ${name}`;
-    document.getElementById("loginModal").classList.remove("open");
-    updateStatsUI();
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = "접속 확인 중...";
-  try {
-    const q = new URLSearchParams({ action: "login", name, password });
-    const res = await fetch(`${GOOGLE_SCRIPT_URL}?${q.toString()}`);
-    const data = await res.json();
-    if (data.status === "ok" && data.user) {
-      currentUser = {
-        name: data.user.name,
-        password: password,
-        played: Number(data.user.played || 0),
-        solved: Number(data.user.solved || 0),
-        totalAttempts: Number(data.user.totalAttempts || 0)
-      };
-      document.getElementById("loginOpenBtn").textContent = `👤 ${currentUser.name}`;
-      document.getElementById("loginModal").classList.remove("open");
-      updateStatsUI();
-    } else {
-      errBox.textContent = data.message || "로그인 응답 형식이 올바르지 않습니다.";
-      errBox.classList.add("show");
+    function updateFooterInfo() {
+      const footer = document.getElementById("footerDb");
+      if (isExternalDbLoaded) {
+        footer.classList.remove("warn");
+        const solvedCount = currentUser ? getUsedSet().size : 0;
+        const progressText = currentUser ? ` | 진행: ${solvedCount}/${WORD_DB.length}개` : "";
+        const dictText = ALLOWED_SET.size > WORD_DB.length ? ` | 📖 허용사전: ${ALLOWED_SET.size.toLocaleString()}개` : "";
+        footer.textContent = `🎯 출제 단어: ${WORD_DB.length.toLocaleString()}개 (db.js)${progressText}${dictText}`;
+      } else {
+        footer.classList.add("warn");
+        footer.textContent = "⚠️ db.js 미연결 — 임시 기본 단어 3개 사용 중";
+      }
     }
-  } catch (err) {
-    errBox.textContent = "서버 통신 오류: 구글 웹 앱 URL을 확인해 주세요.";
-    errBox.classList.add("show");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "접속하기";
-  }
-});
 
-document.getElementById("loginOpenBtn").addEventListener("click", () => {
-  document.getElementById("loginModal").classList.add("open");
-});
+    function getUsedSet() {
+      if (!currentUser) return new Set();
+      if (currentUser.usedSet instanceof Set) return currentUser.usedSet;
+      const raw = String(currentUser.usedWords || "");
+      const set = new Set(raw.split(",").map(s => s.trim()).filter(Boolean));
+      currentUser.usedSet = set;
+      return set;
+    }
 
-document.getElementById("rankOpenBtn").addEventListener("click", async () => {
-  const modal = document.getElementById("rankModal");
-  const body = document.getElementById("rankBody");
-  modal.classList.add("open");
-  body.innerHTML = "불러오는 중...";
-  if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("http")) {
-    body.innerHTML = "구글 웹 앱 URL이 설정되지 않았습니다.";
-    return;
-  }
-  try {
-    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=rank`);
-    const data = await res.json();
-    if (data.status === "ok" && Array.isArray(data.leaderboard)) {
-      if (data.leaderboard.length === 0) {
-        body.innerHTML = "<p style='text-align:center;'>아직 등록된 기록이 없습니다.</p>";
+    function pickNextWord() {
+      const usedSet = getUsedSet();
+      let pool = WORD_DB.filter(item => !usedSet.has(item[0]));
+      if (pool.length === 0) {
+        usedSet.clear();
+        if (currentUser) currentUser.usedWords = "";
+        pool = WORD_DB;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      currentTarget = { word: chosen[0], jamo: chosen[1] };
+      usedSet.add(chosen[0]);
+      if (currentUser) {
+        currentUser.usedWords = Array.from(usedSet).join(",");
+      }
+      updateFooterInfo();
+    }
+
+    function startNewRound() {
+      pickNextWord();
+      currentGuess = Array(currentTarget.jamo.length).fill("");
+      history = [];
+      gameOver = false;
+      keyStates = {};
+      document.getElementById("msgBox").textContent = "";
+      document.getElementById("msgBox").className = "msg-box";
+      document.getElementById("playActions").classList.remove("hidden");
+      document.getElementById("nextActions").classList.add("hidden");
+      renderBoard();
+      renderKeyboardStates();
+    }
+
+    function renderBoard() {
+      const len = currentTarget.jamo.length;
+      document.getElementById("slotInfo").textContent = `길이: ${len}칸`;
+      document.getElementById("attemptInfo").textContent = `남은 기회: ${MAX_ATTEMPTS - history.length} / ${MAX_ATTEMPTS}회`;
+
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+
+      for (let r = 0; r < MAX_ATTEMPTS; r++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "row";
+
+        for (let c = 0; c < len; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (r < history.length) {
+            const item = history[r][c];
+            cell.textContent = item.char;
+            cell.classList.add(item.state);
+          } else if (r === history.length && !gameOver) {
+            cell.classList.add("active-row");
+            cell.dataset.slotIndex = c;
+            if (currentGuess[c]) {
+              cell.textContent = currentGuess[c];
+              cell.classList.add("filled");
+            }
+            cell.addEventListener("click", () => {
+              if (!gameOver && currentGuess[c]) {
+                currentGuess[c] = "";
+                renderBoard();
+              }
+            });
+          }
+          rowDiv.appendChild(cell);
+        }
+        board.appendChild(rowDiv);
+      }
+    }
+
+    function buildKeyboard() {
+      const kb = document.getElementById("keyboard");
+      kb.innerHTML = "";
+      KB_ROWS.forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+        row.forEach(ch => {
+          const btn = document.createElement("div");
+          btn.className = "key";
+          btn.textContent = ch;
+          btn.dataset.char = ch;
+          attachTouchAndClick(btn, ch);
+          rowDiv.appendChild(btn);
+        });
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    function attachTouchAndClick(el, ch) {
+      let startX = 0, startY = 0, isDragging = false, ghost = null;
+
+      el.addEventListener("pointerdown", (e) => {
+        if (gameOver) return;
+        e.preventDefault();
+        startX = e.clientX;
+        startY = e.clientY;
+        isDragging = false;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!el.hasPointerCapture(e.pointerId) || gameOver) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!isDragging && Math.hypot(dx, dy) > 8) {
+          isDragging = true;
+          ghost = document.createElement("div");
+          ghost.className = "ghost-tile";
+          ghost.textContent = ch;
+          document.body.appendChild(ghost);
+        }
+        if (isDragging && ghost) {
+          ghost.style.left = e.clientX + "px";
+          ghost.style.top = e.clientY + "px";
+          highlightDropTarget(e.clientX, e.clientY);
+        }
+      });
+
+      el.addEventListener("pointerup", (e) => {
+        if (!el.hasPointerCapture(e.pointerId)) return;
+        el.releasePointerCapture(e.pointerId);
+        if (ghost) {
+          ghost.remove();
+          ghost = null;
+        }
+        clearDropHighlight();
+
+        if (gameOver) return;
+        if (isDragging) {
+          const targetCell = findCellAt(e.clientX, e.clientY);
+          if (targetCell && targetCell.dataset.slotIndex !== undefined) {
+            const idx = Number(targetCell.dataset.slotIndex);
+            currentGuess[idx] = ch;
+            renderBoard();
+          }
+        } else {
+          const emptyIdx = currentGuess.findIndex(v => v === "");
+          if (emptyIdx !== -1) {
+            currentGuess[emptyIdx] = ch;
+            renderBoard();
+          }
+        }
+      });
+    }
+
+    function findCellAt(x, y) {
+      const els = document.elementsFromPoint(x, y);
+      return els.find(el => el.classList && el.classList.contains("active-row"));
+    }
+
+    function highlightDropTarget(x, y) {
+      clearDropHighlight();
+      const target = findCellAt(x, y);
+      if (target) target.classList.add("drag-over");
+    }
+
+    function clearDropHighlight() {
+      document.querySelectorAll(".cell.drag-over").forEach(c => c.classList.remove("drag-over"));
+    }
+
+    function renderKeyboardStates() {
+      document.querySelectorAll(".key").forEach(k => {
+        const ch = k.dataset.char;
+        k.classList.remove("correct", "present", "absent");
+        if (keyStates[ch]) k.classList.add(keyStates[ch]);
+      });
+    }
+
+    function showMsg(text, isOk = false) {
+      const box = document.getElementById("msgBox");
+      box.textContent = text;
+      box.className = isOk ? "msg-box ok" : "msg-box";
+    }
+
+    function evaluateGuess(guessArr, targetStr) {
+      const len = targetStr.length;
+      const res = Array(len).fill("absent");
+      const targetChars = targetStr.split("");
+      const used = Array(len).fill(false);
+
+      for (let i = 0; i < len; i++) {
+        if (guessArr[i] === targetChars[i]) {
+          res[i] = "correct";
+          used[i] = true;
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        if (res[i] === "correct") continue;
+        for (let j = 0; j < len; j++) {
+          if (!used[j] && guessArr[i] === targetChars[j]) {
+            res[i] = "present";
+            used[j] = true;
+            break;
+          }
+        }
+      }
+      return guessArr.map((ch, idx) => ({ char: ch, state: res[idx] }));
+    }
+
+    function updateKeyRank(ch, newState) {
+      const rank = { correct: 3, present: 2, absent: 1 };
+      const prev = keyStates[ch] ? rank[keyStates[ch]] : 0;
+      if (rank[newState] > prev) keyStates[ch] = newState;
+    }
+
+    async function syncUserStats() {
+      if (!currentUser || !GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PLACEHOLDER")) return;
+      const params = new URLSearchParams({
+        action: "update",
+        name: currentUser.name,
+        password: currentUser.password,
+        played: String(currentUser.played),
+        solved: String(currentUser.solved),
+        totalAttempts: String(currentUser.totalAttempts),
+        usedWords: String(currentUser.usedWords || "")
+      });
+      try {
+        await fetch(`${GOOGLE_SCRIPT_URL}?${params.toString()}`);
+      } catch (e) {}
+    }
+
+    function finishRound(isWin) {
+      gameOver = true;
+      document.getElementById("playActions").classList.add("hidden");
+      document.getElementById("nextActions").classList.remove("hidden");
+
+      if (currentUser) {
+        currentUser.played += 1;
+        if (isWin) {
+          currentUser.solved += 1;
+          currentUser.totalAttempts += history.length;
+        }
+        syncUserStats();
+      }
+    }
+
+    function handleSubmit() {
+      if (gameOver) return;
+      if (currentGuess.includes("")) {
+        showMsg("모든 칸을 채워주세요.");
         return;
       }
-      let html = `<table class="rank-table"><thead><tr><th>순위</th><th>계정명</th><th>정답률</th><th>평균시도</th><th>플레이</th></tr></thead><tbody>`;
-      data.leaderboard.forEach((u, idx) => {
-        const rate = u.played > 0 ? ((u.solved / u.played) * 100).toFixed(1) + "%" : "0.0%";
-        const avg = u.solved > 0 ? (u.totalAttempts / u.solved).toFixed(1) + "회" : "-";
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : (idx + 1);
-        html += `<tr><td>${medal}</td><td><b>${u.name}</b></td><td>${rate}</td><td>${avg}</td><td>${u.played}판</td></tr>`;
-      });
-      html += `</tbody></table>`;
-      body.innerHTML = html;
-    } else {
-      body.innerHTML = "순위를 불러오지 못했습니다.";
+      const guessStr = currentGuess.join("");
+      if (ALLOWED_SET.size > 0 && !ALLOWED_SET.has(guessStr)) {
+        showMsg("사전에 없는 단어입니다.");
+        return;
+      }
+
+      const evaluated = evaluateGuess(currentGuess, currentTarget.jamo);
+      evaluated.forEach(item => updateKeyRank(item.char, item.state));
+      history.push(evaluated);
+      renderKeyboardStates();
+
+      if (guessStr === currentTarget.jamo) {
+        renderBoard();
+        showMsg(`🎉 정답입니다! [${currentTarget.word}] (${history.length}회 만에 성공)`, true);
+        finishRound(true);
+        return;
+      }
+
+      if (history.length >= MAX_ATTEMPTS) {
+        renderBoard();
+        showMsg(`😢 실패! 정답은 [${currentTarget.word}] (${currentTarget.jamo}) 입니다.`);
+        finishRound(false);
+        return;
+      }
+
+      currentGuess = Array(currentTarget.jamo.length).fill("");
+      showMsg("");
+      renderBoard();
     }
-  } catch (e) {
-    body.innerHTML = "통신 오류가 발생했습니다.";
-  }
-});
 
-document.getElementById("rankCloseBtn").addEventListener("click", () => {
-  document.getElementById("rankModal").classList.remove("open");
-});
+    function bindEvents() {
+      document.getElementById("btnClear").addEventListener("click", () => {
+        if (gameOver) return;
+        currentGuess = Array(currentTarget.jamo.length).fill("");
+        showMsg("");
+        renderBoard();
+      });
 
-loadExternalScripts(() => {
-  initGame();
-});
-</script>
+      document.getElementById("btnGiveup").addEventListener("click", () => {
+        if (gameOver) return;
+        showMsg(`🏳️ 포기했습니다. 정답은 [${currentTarget.word}] (${currentTarget.jamo}) 입니다.`);
+        finishRound(false);
+        renderBoard();
+      });
+
+      document.getElementById("btnSubmit").addEventListener("click", handleSubmit);
+
+      document.getElementById("btnNext").addEventListener("click", () => {
+        startNewRound();
+      });
+
+      document.getElementById("loginName").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("loginPw").focus();
+        }
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("loginName").value.trim();
+        const pw = document.getElementById("loginPw").value.trim();
+        const msg = document.getElementById("loginMsg");
+        const btn = document.getElementById("btnLoginSubmit");
+
+        if (!name || !pw) {
+          msg.textContent = "계정명과 비밀번호를 모두 입력하세요.";
+          return;
+        }
+        if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("http")) {
+          msg.textContent = "구글 웹 앱 URL이 설정되지 않았습니다.";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "접속 확인 중...";
+        msg.textContent = "";
+
+        try {
+          const url = `${GOOGLE_SCRIPT_URL}?action=login&name=${encodeURIComponent(name)}&password=${encodeURIComponent(pw)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data.status === "ok" && data.user) {
+            currentUser = {
+              name: data.user.name,
+              password: pw,
+              played: Number(data.user.played || 0),
+              solved: Number(data.user.solved || 0),
+              totalAttempts: Number(data.user.totalAttempts || 0),
+              usedWords: String(data.user.usedWords || "")
+            };
+            document.getElementById("btnUser").textContent = `👤 ${currentUser.name}`;
+            document.getElementById("loginModal").classList.add("hidden");
+            startNewRound();
+          } else {
+            msg.textContent = data.message || "로그인에 실패했습니다.";
+          }
+        } catch (err) {
+          msg.textContent = "서버 통신 오류: 구글 웹 앱 URL을 확인해 주세요.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "접속하기";
+        }
+      });
+
+      document.getElementById("btnRank").addEventListener("click", async () => {
+        document.getElementById("rankModal").classList.remove("hidden");
+        const tbody = document.getElementById("rankBody");
+        tbody.innerHTML = "<tr><td colspan='5'>불러오는 중...</td></tr>";
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=rank`);
+          const data = await res.json();
+          if (data.status === "ok" && Array.isArray(data.leaderboard)) {
+            if (data.leaderboard.length === 0) {
+              tbody.innerHTML = "<tr><td colspan='5'>아직 기록이 없습니다.</td></tr>";
+              return;
+            }
+            tbody.innerHTML = data.leaderboard.map((u, idx) => {
+              const rate = u.played > 0 ? Math.round((u.solved / u.played) * 100) : 0;
+              const avg = u.solved > 0 ? (u.totalAttempts / u.solved).toFixed(1) + "회" : "-";
+              return `<tr>
+                <td>${idx + 1}</td>
+                <td><strong>${u.name}</strong></td>
+                <td>${u.played}판</td>
+                <td>${rate}%</td>
+                <td>${avg}</td>
+              </tr>`;
+            }).join("");
+          }
+        } catch (err) {
+          tbody.innerHTML = "<tr><td colspan='5'>불러오기 실패</td></tr>";
+        }
+      });
+
+      document.getElementById("btnCloseRank").addEventListener("click", () => {
+        document.getElementById("rankModal").classList.add("hidden");
+      });
+
+      document.getElementById("btnUser").addEventListener("click", () => {
+        document.getElementById("loginModal").classList.remove("hidden");
+      });
+    }
+
+    initDataAndGame();
+  </script>
 </body>
 </html>
