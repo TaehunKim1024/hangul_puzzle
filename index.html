@@ -69,6 +69,11 @@
     display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; pointer-events: none; z-index: 9999;
     box-shadow: 0 8px 20px rgba(0,0,0,0.22); transform: translate(-50%, -70%) scale(1.1);
   }
+  .db-footer {
+    text-align: center; font-size: 0.76rem; color: #868e96;
+    border-top: 1px solid #f1f3f5; padding-top: 10px; margin-top: 2px;
+  }
+  .db-footer.warn { color: #e67700; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px; }
   .modal-backdrop.open { display: flex; }
   .modal { background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 22px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 14px; }
@@ -120,6 +125,8 @@
   </div>
 
   <div class="keyboard" id="keyboard"></div>
+
+  <div class="db-footer" id="dbFooter">단어 DB 확인 중...</div>
 </div>
 
 <div class="modal-backdrop open" id="authModal">
@@ -143,15 +150,22 @@
   </div>
 </div>
 
-<!-- 외부 모듈화된 단어 DB 파일 로드 -->
 <script src="./db.js"></script>
 <script>
   const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxi2CUodmJmjrlZxUHgqDwE8_t1Pgri7wzirgwpZXs4Jfk4hLXqNsSTyIHJE5ZVwjDK/exec";
 
-  // db.js 로드 확인 및 안전 Fallback
-  const ACTIVE_DB = (typeof window.RAW_DB !== 'undefined' && Array.isArray(window.RAW_DB) && window.RAW_DB.length > 0)
+  const hasExternalDb = (typeof window.RAW_DB !== 'undefined' && Array.isArray(window.RAW_DB) && window.RAW_DB.length > 0);
+  const ACTIVE_DB = hasExternalDb
     ? window.RAW_DB
     : [["사과","ㅅㅏㄱㅗㅏ"],["하늘","ㅎㅏㄴㅡㄹ"],["바다","ㅂㅏㄷㅏ"]];
+
+  const dbFooter = document.getElementById('dbFooter');
+  if (hasExternalDb) {
+    dbFooter.textContent = '📚 적용된 단어 DB: ' + ACTIVE_DB.length.toLocaleString() + '개 (db.js)';
+  } else {
+    dbFooter.textContent = '⚠️ db.js 미연결 — 임시 기본 단어 ' + ACTIVE_DB.length + '개 사용 중';
+    dbFooter.classList.add('warn');
+  }
 
   const KEYBOARD_ROWS = [
     ['ㅂ', 'ㅈ', 'ㄷ', 'ㄱ', 'ㅅ', 'ㅛ', 'ㅕ', 'ㅑ'],
