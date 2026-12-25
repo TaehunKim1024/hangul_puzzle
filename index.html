@@ -3,182 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>한글 자모 추리 퍼즐</title>
+<title>한글 자모 추리</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   body {
     margin: 0; padding: 12px;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    background: #f4f6f9; color: #1e293b;
-    display: flex; justify-content: center; min-height: 100vh;
+    background: #f1f5f9; color: #0f172a;
+    display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
   }
-  .container {
-    width: 100%; max-width: 460px;
-    background: #ffffff; border-radius: 18px;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-    padding: 16px; display: flex; flex-direction: column; gap: 12px;
-    height: fit-content;
+  .app {
+    width: 100%; max-width: 480px; background: #ffffff;
+    border-radius: 20px; padding: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
   }
-  header {
+  .header {
     display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; gap: 8px;
   }
-  .title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; color: #0f172a; }
+  .title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .header-btns { display: flex; gap: 6px; }
   .pill-btn {
-    background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 20px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 999px;
     padding: 6px 11px; font-size: 12px; font-weight: 700; color: #334155;
-    cursor: pointer; display: flex; align-items: center; gap: 4px;
+    cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;
   }
   .pill-btn:active { background: #e2e8f0; }
-
-  .status-bar {
+  .sub-bar {
     display: flex; justify-content: space-between; align-items: center;
-    background: #f8fafc; padding: 8px 12px; border-radius: 10px;
-    font-size: 13px; font-weight: 700; color: #475569;
+    padding: 10px 4px; font-size: 13px; font-weight: 700; color: #475569;
   }
-
   .board {
     display: flex; flex-direction: column; gap: 7px;
-    align-items: center; padding: 4px 0;
+    margin: 6px 0 14px; align-items: center;
   }
-  .row {
+  .board-row {
     display: flex; gap: 6px; justify-content: center; width: 100%;
   }
   .cell {
-    width: 44px; height: 48px;
+    width: 44px; height: 48px; max-width: 11.5vw; max-height: 12.5vw;
     border: 2px solid #cbd5e1; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 800; background: #fff; color: #0f172a;
-    transition: transform 0.1s, border-color 0.15s, background-color 0.2s;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 20px; font-weight: 800; color: #0f172a;
+    background: #ffffff; transition: transform 0.12s, background-color 0.2s, border-color 0.2s;
   }
   .cell.active-row { border-color: #94a3b8; }
-  .cell.filled { border-color: #3b82f6; background: #eff6ff; transform: scale(1.03); }
-  .cell.drag-over { border-color: #2563eb; background: #dbeafe; transform: scale(1.08); }
-  .cell.correct { background: #22c55e; border-color: #16a34a; color: #fff; }
-  .cell.present { background: #eab308; border-color: #ca8a04; color: #fff; }
-  .cell.absent { background: #94a3b8; border-color: #64748b; color: #fff; }
+  .cell.filled { border-color: #3b82f6; background: #eff6ff; color: #1e3a8a; }
+  .cell.drag-over { border-color: #2563eb; background: #dbeafe; transform: scale(1.06); }
+  .cell.correct { background: #16a34a !important; border-color: #16a34a !important; color: #ffffff !important; }
+  .cell.present { background: #eab308 !important; border-color: #eab308 !important; color: #ffffff !important; }
+  .cell.absent { background: #94a3b8 !important; border-color: #94a3b8 !important; color: #ffffff !important; }
 
-  .msg-box {
-    min-height: 22px; text-align: center; font-size: 13px; font-weight: 700;
-    color: #2563eb; display: flex; align-items: center; justify-content: center;
+  .toast {
+    min-height: 24px; text-align: center; font-size: 13px; font-weight: 700;
+    color: #dc2626; margin-bottom: 8px; display: flex; justify-content: center; align-items: center;
   }
-  .msg-box.error { color: #dc2626; }
-  .msg-box.success { color: #16a34a; font-size: 14px; }
+  .toast.info { color: #0f172a; }
+  .toast.success { color: #16a34a; }
 
   .controls {
-    display: flex; gap: 8px; width: 100%;
+    display: flex; gap: 8px; margin-bottom: 14px;
   }
   .btn {
-    flex: 1; padding: 12px 8px; border: none; border-radius: 12px;
+    flex: 1; height: 44px; border: none; border-radius: 12px;
     font-size: 14px; font-weight: 800; cursor: pointer;
-    transition: opacity 0.15s, transform 0.08s;
+    transition: opacity 0.15s, transform 0.1s;
   }
   .btn:active { transform: scale(0.98); }
-  .btn-clear { background: #e2e8f0; color: #334155; }
-  .btn-giveup { background: #fee2e2; color: #dc2626; }
-  .btn-submit { flex: 1.5; background: #2563eb; color: #fff; }
-  .btn-next { background: #16a34a; color: #fff; width: 100%; font-size: 15px; display: none; }
+  .btn-clear { background: #e2e8f0; color: #334155; flex: 0.8; }
+  .btn-giveup { background: #fee2e2; color: #dc2626; flex: 0.8; }
+  .btn-submit { background: #1d4ed8; color: #ffffff; flex: 1.4; }
+  .btn-next { background: #16a34a; color: #ffffff; width: 100%; font-size: 15px; }
 
   .kb-header {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; color: #64748b; padding: 0 2px;
+    font-size: 11px; color: #64748b; margin-bottom: 8px; padding: 0 2px;
   }
   .kb-header strong { font-size: 12px; color: #334155; }
-
   .keyboard {
-    display: flex; flex-direction: column; gap: 6px; width: 100%;
-    touch-action: none;
+    display: flex; flex-direction: column; gap: 6px; touch-action: none;
   }
   .kb-row {
-    display: flex; justify-content: center; gap: 4px; width: 100%;
+    display: flex; justify-content: center; gap: 5px;
   }
   .key {
     flex: 1; max-width: 44px; height: 44px;
-    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
+    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
     font-size: 17px; font-weight: 800; color: #0f172a;
+    display: flex; justify-content: center; align-items: center;
     cursor: pointer; touch-action: none;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 0 #cbd5e1;
   }
-  .key:active { background: #e2e8f0; }
-  .key.correct { background: #22c55e; border-color: #16a34a; color: #fff; }
-  .key.present { background: #eab308; border-color: #ca8a04; color: #fff; }
-  .key.absent { background: #cbd5e1; border-color: #94a3b8; color: #64748b; }
+  .key:active { transform: translateY(1px); box-shadow: none; }
+  .key.correct { background: #16a34a; border-color: #16a34a; color: #ffffff; box-shadow: 0 2px 0 #15803d; }
+  .key.present { background: #eab308; border-color: #eab308; color: #ffffff; box-shadow: 0 2px 0 #ca8a04; }
+  .key.absent { background: #cbd5e1; border-color: #94a3b8; color: #475569; box-shadow: none; }
 
-  .db-footer {
-    margin-top: 4px; padding-top: 8px; border-top: 1px dashed #e2e8f0;
+  .footer-status {
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid #f1f5f9;
     text-align: center; font-size: 11px; color: #64748b; font-weight: 600;
   }
-  .db-footer.warn { color: #d97706; }
+  .footer-status.warn { color: #d97706; }
 
   .ghost-tile {
-    position: fixed; z-index: 9999; pointer-events: none;
-    width: 46px; height: 46px; border-radius: 10px;
-    background: #2563eb; color: #fff; font-size: 20px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
-    transform: translate(-50%, -50%) scale(1.1);
+    position: fixed; width: 46px; height: 46px; border-radius: 12px;
+    background: #2563eb; color: #ffffff; font-size: 20px; font-weight: 800;
+    display: flex; justify-content: center; align-items: center;
+    pointer-events: none; z-index: 9999;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    transform: translate(-50%, -115%);
   }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-    display: flex; align-items: center; justify-content: center;
+    display: flex; justify-content: center; align-items: center;
     padding: 16px; z-index: 1000;
   }
   .modal-backdrop.hidden { display: none; }
   .modal {
-    background: #fff; width: 100%; max-width: 380px;
-    border-radius: 16px; padding: 20px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    width: 100%; max-width: 380px; background: #ffffff; border-radius: 18px;
+    padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
   }
-  .modal h3 { margin: 0 0 8px; font-size: 17px; color: #0f172a; }
+  .modal h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
   .modal p { margin: 0 0 14px; font-size: 12px; color: #64748b; line-height: 1.5; }
-  .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-  .input-group input {
-    width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1;
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+  .field input {
+    width: 100%; height: 42px; padding: 0 12px; border: 1.5px solid #cbd5e1;
     border-radius: 10px; font-size: 14px; outline: none; user-select: text;
   }
-  .input-group input:focus { border-color: #2563eb; }
-  .modal-btn {
-    width: 100%; padding: 12px; border: none; border-radius: 10px;
-    background: #2563eb; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
-  }
-  .modal-btn.close-btn { background: #e2e8f0; color: #334155; margin-top: 10px; }
-  .auth-err { color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 10px; min-height: 16px; }
-
-  .rank-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-  .rank-table th, .rank-table td { padding: 8px 4px; text-align: center; border-bottom: 1px solid #e2e8f0; }
-  .rank-table th { background: #f8fafc; color: #475569; font-weight: 800; }
-  .rank-me { background: #eff6ff; font-weight: 800; color: #1d4ed8; }
+  .field input:focus { border-color: #2563eb; }
+  .modal-err { color: #dc2626; font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 8px; }
+  .rank-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 14px; }
+  .rank-table th { background: #f8fafc; padding: 8px 4px; border-bottom: 1px solid #e2e8f0; color: #475569; font-weight: 700; }
+  .rank-table td { padding: 8px 4px; border-bottom: 1px solid #f1f5f9; text-align: center; font-weight: 600; }
+  .rank-table tr.me { background: #eff6ff; font-weight: 800; color: #1d4ed8; }
 </style>
 </head>
 <body>
-
-<div class="container">
-  <header>
+<div class="app">
+  <div class="header">
     <div class="title">🧩 한글 자모 추리</div>
     <div class="header-btns">
-      <button class="pill-btn" id="btnRank">🏆 리더보드</button>
+      <button class="pill-btn" id="btnLeaderboard">🏆 리더보드</button>
       <button class="pill-btn" id="btnUser">👤 로그인</button>
     </div>
-  </header>
+  </div>
 
-  <div class="status-bar">
-    <span id="lenInfo">길이: -칸</span>
-    <span id="tryInfo">남은 기회: 5 / 5회</span>
+  <div class="sub-bar">
+    <span id="lengthInfo">길이: -칸</span>
+    <span id="chanceInfo">남은 기회: 5 / 5회</span>
   </div>
 
   <div class="board" id="board"></div>
+  <div class="toast" id="toast"></div>
 
-  <div class="msg-box" id="msgBox"></div>
-
-  <div class="controls" id="activeControls">
+  <div class="controls" id="controls">
     <button class="btn btn-clear" id="btnClear">지우기</button>
     <button class="btn btn-giveup" id="btnGiveup">포기</button>
     <button class="btn btn-submit" id="btnSubmit">정답 제출</button>
   </div>
-  <button class="btn btn-next" id="btnNext">다음 문제 ▶</button>
 
   <div class="kb-header">
     <strong>한글 자판 (24자모)</strong>
@@ -186,29 +170,36 @@
   </div>
   <div class="keyboard" id="keyboard"></div>
 
-  <div class="db-footer" id="dbFooter">데이터 로딩 중...</div>
+  <div class="footer-status" id="footerStatus">데이터 불러오는 중...</div>
 </div>
 
-<div class="modal-backdrop" id="authModal">
+<!-- 로그인 모달 -->
+<div class="modal-backdrop" id="loginModal">
   <div class="modal">
     <h3>👤 계정 로그인 / 신규 등록</h3>
-    <p>처음 사용하는 계정명을 입력하면 자동 등록됩니다.<br>기존 계정은 등록한 비밀번호를 입력하세요.</p>
-    <form id="authForm" onsubmit="return false;">
-      <div class="input-group">
-        <input type="text" id="loginName" placeholder="계정명 (닉네임)" enterkeyhint="next" autocomplete="username">
-        <input type="password" id="loginPw" placeholder="비밀번호 (4자리 이상)" enterkeyhint="done" autocomplete="current-password">
+    <p>처음 사용하는 계정명을 입력하면 자동 등록되며, 기존 계정명은 비밀번호 확인 후 기록을 이어갑니다.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label>계정명 (닉네임)</label>
+        <input type="text" id="inputName" placeholder="예: 홍길동" autocomplete="username" enterkeyhint="next" required>
       </div>
-      <div class="auth-err" id="authErr"></div>
-      <button type="submit" class="modal-btn" id="btnLoginSubmit">접속하기</button>
+      <div class="field">
+        <label>비밀번호 (4자리 이상)</label>
+        <input type="password" id="inputPw" placeholder="비밀번호 입력" autocomplete="current-password" enterkeyhint="go" required>
+      </div>
+      <div class="modal-err" id="loginErr"></div>
+      <button type="submit" class="btn btn-submit" style="width:100%;" id="btnLoginSubmit">접속하기</button>
     </form>
   </div>
 </div>
 
+<!-- 리더보드 모달 -->
 <div class="modal-backdrop hidden" id="rankModal">
   <div class="modal">
-    <h3>🏆 실시간 순위 (리더보드)</h3>
-    <div id="rankBody" style="max-height: 300px; overflow-y: auto; font-size: 13px; color: #475569;">불러오는 중...</div>
-    <button class="modal-btn close-btn" id="btnRankClose">닫기</button>
+    <h3>🏆 실시간 리더보드</h3>
+    <p>정답률(%) 높은 순 → 평균 시도 횟수 낮은 순</p>
+    <div id="rankBody" style="max-height: 280px; overflow-y: auto;">불러오는 중...</div>
+    <button class="btn btn-clear" style="width:100%;" id="btnCloseRank">닫기</button>
   </div>
 </div>
 
@@ -217,530 +208,518 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUSaweHNiCjC
 
 const FALLBACK_DB = [
   ["사과", "ㅅㅏㄱㅗㅏ"],
-  ["가방", "ㄱㅏㅂㅏㅇ"],
-  ["우산", "ㅇㅜㅅㅏㄴ"]
+  ["바나나", "ㅂㅏㄴㅏㄴㅏ"],
+  ["컴퓨터", "ㅋㅓㅁㅍㅠㅌㅓ"]
 ];
 
 const KB_ROWS = [
-  ["ㅂ", "ㅈ", "ㄷ", "ㄱ", "ㅅ", "ㅛ", "ㅕ", "ㅑ"],
-  ["ㅁ", "ㄴ", "ㅇ", "ㄹ", "ㅎ", "ㅗ", "ㅓ", "ㅏ", "ㅣ"],
-  ["ㅋ", "ㅌ", "ㅊ", "ㅍ", "ㅠ", "ㅜ", "ㅡ"]
+  ["ㅂ","ㅈ","ㄷ","ㄱ","ㅅ","ㅛ","ㅕ","ㅑ"],
+  ["ㅁ","ㄴ","ㅇ","ㄹ","ㅎ","ㅗ","ㅓ","ㅏ","ㅣ"],
+  ["ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ"]
 ];
 
-const MAX_TRIES = 5;
+const MAX_ATTEMPTS = 5;
 let WORD_DB = [];
 let ALLOWED_SET = new Set();
-let isExternalDb = false;
-let isExternalDict = false;
+let hasExternalDb = false;
+let hasExternalDict = false;
 
-let currentUser = null;
+let currentUser = null; // { name, password, played, solved, totalAttempts, usedSet }
 let targetWord = "";
 let targetJamo = [];
-let currentRow = 0;
+let currentAttempt = 0;
 let currentGuess = [];
+let historyRows = []; // [{ jamo: [...], states: [...] }]
+let keyStates = {}; // jamo -> 'correct' | 'present' | 'absent'
 let gameOver = false;
-let keyStates = {};
 
-function loadScriptDynamic(src) {
-  return new Promise((resolve) => {
+function loadExternalScripts() {
+  const ts = Date.now();
+  const loadOne = (src) => new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = src + '?v=' + Date.now();
+    s.src = src + '?v=' + ts;
     s.onload = () => resolve(true);
     s.onerror = () => resolve(false);
     document.head.appendChild(s);
   });
-}
 
-async function initDataAndGame() {
-  await loadScriptDynamic('db.js');
-  await loadScriptDynamic('dict.js');
+  Promise.all([loadOne('db.js'), loadOne('dict.js')]).then(() => {
+    const rawDb = window.EXTERNAL_WORD_DB || window.RAW_DB || (typeof EXTERNAL_WORD_DB !== 'undefined' ? EXTERNAL_WORD_DB : null) || (typeof RAW_DB !== 'undefined' ? RAW_DB : null);
+    if (Array.isArray(rawDb) && rawDb.length > 0) {
+      WORD_DB = rawDb;
+      hasExternalDb = true;
+    } else {
+      WORD_DB = FALLBACK_DB;
+      hasExternalDb = false;
+    }
 
-  const rawDbCandidate = window.EXTERNAL_WORD_DB || window.RAW_DB || (typeof EXTERNAL_WORD_DB !== 'undefined' ? EXTERNAL_WORD_DB : null);
-  if (Array.isArray(rawDbCandidate) && rawDbCandidate.length > 0) {
-    WORD_DB = rawDbCandidate;
-    isExternalDb = true;
-  } else {
-    WORD_DB = FALLBACK_DB;
-    isExternalDb = false;
-  }
+    const rawDict = window.EXTERNAL_DICT_JAMO || (typeof EXTERNAL_DICT_JAMO !== 'undefined' ? EXTERNAL_DICT_JAMO : null);
+    if (Array.isArray(rawDict) && rawDict.length > 0) {
+      rawDict.forEach(j => ALLOWED_SET.add(j));
+      hasExternalDict = true;
+    }
+    WORD_DB.forEach(item => {
+      if (Array.isArray(item) && item[1]) ALLOWED_SET.add(item[1]);
+    });
 
-  WORD_DB.forEach(item => {
-    if (Array.isArray(item) && item[1]) ALLOWED_SET.add(item[1]);
+    updateFooter();
+    initKeyboard();
+    startNewGame(false);
   });
-
-  const rawDictCandidate = window.EXTERNAL_DICT_JAMO || (typeof EXTERNAL_DICT_JAMO !== 'undefined' ? EXTERNAL_DICT_JAMO : null);
-  if (Array.isArray(rawDictCandidate) && rawDictCandidate.length > 0) {
-    rawDictCandidate.forEach(j => ALLOWED_SET.add(j));
-    isExternalDict = true;
-  }
-
-  updateFooter();
-  buildKeyboard();
-  bindEvents();
-  startNewGame();
 }
 
 function updateFooter() {
-  const footer = document.getElementById('dbFooter');
-  const usedCount = currentUser ? getUsedSet().size : 0;
-  if (!isExternalDb) {
-    footer.className = 'db-footer warn';
-    footer.textContent = `⚠️ db.js 미연결 — 임시 기본 단어 ${WORD_DB.length}개 사용 중`;
+  const el = document.getElementById('footerStatus');
+  const usedCount = currentUser ? currentUser.usedSet.size : 0;
+  if (!hasExternalDb) {
+    el.className = 'footer-status warn';
+    el.textContent = '⚠️ db.js 미연결 — 임시 기본 단어 3개 사용 중';
   } else {
-    footer.className = 'db-footer';
-    const dictText = isExternalDict ? ` | 허용사전: ${ALLOWED_SET.size.toLocaleString()}개` : '';
-    footer.textContent = `🎯 출제 단어: ${WORD_DB.length}개 (진행: ${usedCount}/${WORD_DB.length}개)${dictText}`;
+    el.className = 'footer-status';
+    const dictTxt = hasExternalDict ? ` | 📖 허용사전: ${ALLOWED_SET.size.toLocaleString()}개` : '';
+    el.textContent = `🎯 출제 단어: ${WORD_DB.length.toLocaleString()}개 (진행: ${usedCount}/${WORD_DB.length}개)${dictTxt}`;
   }
 }
 
-function getUsedSet() {
-  if (!currentUser || !currentUser.usedWords) return new Set();
-  return new Set(
-    String(currentUser.usedWords)
-      .split(',')
-      .map(s => s.trim())
-      .filter(s => s !== '')
-  );
+function showToast(msg, type = 'err') {
+  const t = document.getElementById('toast');
+  t.className = 'toast' + (type === 'info' ? ' info' : type === 'success' ? ' success' : '');
+  t.textContent = msg;
 }
 
-function markWordUsed(idx) {
-  if (!currentUser) return;
-  const set = getUsedSet();
-  set.add(String(idx));
-  if (set.size >= WORD_DB.length) {
-    set.clear();
-    set.add(String(idx));
-  }
-  currentUser.usedWords = Array.from(set).join(',');
-  updateFooter();
-}
-
-function startNewGame() {
-  const used = getUsedSet();
+function pickNextWord() {
+  if (!WORD_DB.length) WORD_DB = FALLBACK_DB;
+  let used = currentUser ? currentUser.usedSet : new Set();
   let candidates = [];
   for (let i = 0; i < WORD_DB.length; i++) {
-    if (!used.has(String(i))) candidates.push(i);
+    if (!used.has(i)) candidates.push(i);
   }
   if (candidates.length === 0) {
-    if (currentUser) currentUser.usedWords = '';
+    if (currentUser) currentUser.usedSet.clear();
     for (let i = 0; i < WORD_DB.length; i++) candidates.push(i);
   }
-  const pickedIdx = candidates[Math.floor(Math.random() * candidates.length)];
-  const item = WORD_DB[pickedIdx];
-
-  targetWord = item[0];
-  targetJamo = item[1].split('');
-  currentRow = 0;
-  currentGuess = new Array(targetJamo.length).fill('');
-  gameOver = false;
-  keyStates = {};
-
+  const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
   if (currentUser) {
-    markWordUsed(pickedIdx);
+    currentUser.usedSet.add(chosenIdx);
+    updateFooter();
   }
+  return WORD_DB[chosenIdx];
+}
 
-  document.getElementById('lenInfo').textContent = `길이: ${targetJamo.length}칸`;
-  document.getElementById('tryInfo').textContent = `남은 기회: ${MAX_TRIES} / ${MAX_TRIES}회`;
-  setMsg('');
+function startNewGame(syncUsed = true) {
+  const picked = pickNextWord();
+  targetWord = picked[0];
+  targetJamo = Array.from(picked[1]);
+  currentAttempt = 0;
+  currentGuess = new Array(targetJamo.length).fill('');
+  historyRows = [];
+  keyStates = {};
+  gameOver = false;
 
-  document.getElementById('activeControls').style.display = 'flex';
-  document.getElementById('btnNext').style.display = 'none';
-
+  document.getElementById('lengthInfo').textContent = `길이: ${targetJamo.length}칸`;
+  document.getElementById('chanceInfo').textContent = `남은 기회: ${MAX_ATTEMPTS} / ${MAX_ATTEMPTS}회`;
+  showToast('');
+  renderControls();
   renderBoard();
-  updateKeyboardColors();
+  renderKeyboardStates();
+
+  if (syncUsed && currentUser) {
+    syncUserToServer();
+  }
+}
+
+function renderControls() {
+  const ctrl = document.getElementById('controls');
+  if (gameOver) {
+    ctrl.innerHTML = `<button class="btn btn-next" id="btnNext">다음 문제 ▶</button>`;
+    document.getElementById('btnNext').onclick = () => startNewGame(true);
+  } else {
+    ctrl.innerHTML = `
+      <button class="btn btn-clear" id="btnClear">지우기</button>
+      <button class="btn btn-giveup" id="btnGiveup">포기</button>
+      <button class="btn btn-submit" id="btnSubmit">정답 제출</button>
+    `;
+    document.getElementById('btnClear').onclick = handleClear;
+    document.getElementById('btnGiveup').onclick = handleGiveup;
+    document.getElementById('btnSubmit').onclick = handleSubmit;
+  }
 }
 
 function renderBoard() {
   const board = document.getElementById('board');
   board.innerHTML = '';
-  for (let r = 0; r < MAX_TRIES; r++) {
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'row';
-    for (let c = 0; c < targetJamo.length; c++) {
+  const len = targetJamo.length || 5;
+
+  for (let r = 0; r < MAX_ATTEMPTS; r++) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'board-row';
+
+    for (let c = 0; c < len; c++) {
       const cell = document.createElement('div');
       cell.className = 'cell';
       cell.dataset.row = r;
       cell.dataset.col = c;
-      if (r === currentRow && !gameOver) {
+
+      if (r < historyRows.length) {
+        const h = historyRows[r];
+        cell.textContent = h.jamo[c] || '';
+        if (h.states[c]) cell.classList.add(h.states[c]);
+      } else if (r === currentAttempt && !gameOver) {
         cell.classList.add('active-row');
-        if (currentGuess[c]) {
-          cell.textContent = currentGuess[c];
-          cell.classList.add('filled');
-        }
-        cell.addEventListener('click', () => {
-          if (!gameOver && currentGuess[c]) {
+        const ch = currentGuess[c] || '';
+        cell.textContent = ch;
+        if (ch) cell.classList.add('filled');
+        cell.onclick = () => {
+          if (currentGuess[c]) {
             currentGuess[c] = '';
             renderBoard();
           }
-        });
+        };
       }
-      rowDiv.appendChild(cell);
+      rowEl.appendChild(cell);
     }
-    board.appendChild(rowDiv);
+    board.appendChild(rowEl);
   }
 }
 
-function buildKeyboard() {
+function initKeyboard() {
   const kb = document.getElementById('keyboard');
   kb.innerHTML = '';
-  KB_ROWS.forEach(rowArr => {
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'kb-row';
-    rowArr.forEach(ch => {
-      const key = document.createElement('div');
-      key.className = 'key';
-      key.textContent = ch;
-      key.dataset.key = ch;
-      attachKeyTouchDrag(key, ch);
-      rowDiv.appendChild(key);
+  KB_ROWS.forEach(row => {
+    const rEl = document.createElement('div');
+    rEl.className = 'kb-row';
+    row.forEach(jamo => {
+      const k = document.createElement('div');
+      k.className = 'key';
+      k.textContent = jamo;
+      k.dataset.jamo = jamo;
+      attachPointerDrag(k, jamo);
+      rEl.appendChild(k);
     });
-    kb.appendChild(rowDiv);
+    kb.appendChild(rEl);
   });
 }
 
-function attachKeyTouchDrag(keyEl, ch) {
-  let startX = 0, startY = 0, isDragging = false, ghost = null;
-
-  const onStart = (x, y) => {
-    if (gameOver) return;
-    startX = x; startY = y; isDragging = false;
-  };
-
-  const onMove = (x, y) => {
-    if (gameOver) return;
-    const dist = Math.hypot(x - startX, y - startY);
-    if (!isDragging && dist > 8) {
-      isDragging = true;
-      ghost = document.createElement('div');
-      ghost.className = 'ghost-tile';
-      ghost.textContent = ch;
-      document.body.appendChild(ghost);
-    }
-    if (isDragging && ghost) {
-      ghost.style.left = x + 'px';
-      ghost.style.top = (y - 24) + 'px';
-      highlightTargetCell(x, y - 24);
-    }
-  };
-
-  const onEnd = (x, y) => {
-    if (gameOver) return;
-    clearHighlights();
-    if (isDragging) {
-      if (ghost) { ghost.remove(); ghost = null; }
-      const targetCell = findActiveCellAt(x, y - 24) || findActiveCellAt(x, y);
-      if (targetCell) {
-        const col = Number(targetCell.dataset.col);
-        currentGuess[col] = ch;
-        renderBoard();
-      }
-      isDragging = false;
-    } else {
-      const emptyIdx = currentGuess.findIndex(v => v === '');
-      if (emptyIdx !== -1) {
-        currentGuess[emptyIdx] = ch;
-        renderBoard();
-      }
-    }
-  };
-
-  keyEl.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 0) {
-      const t = e.touches[0];
-      onStart(t.clientX, t.clientY);
-    }
-  }, { passive: true });
-
-  keyEl.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 0) {
-      e.preventDefault();
-      const t = e.touches[0];
-      onMove(t.clientX, t.clientY);
-    }
-  }, { passive: false });
-
-  keyEl.addEventListener('touchend', (e) => {
-    const t = e.changedTouches[0];
-    onEnd(t.clientX, t.clientY);
-  });
-
-  keyEl.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    onStart(e.clientX, e.clientY);
-    const moveHandler = (me) => onMove(me.clientX, me.clientY);
-    const upHandler = (ue) => {
-      window.removeEventListener('mousemove', moveHandler);
-      window.removeEventListener('mouseup', upHandler);
-      onEnd(ue.clientX, ue.clientY);
-    };
-    window.addEventListener('mousemove', moveHandler);
-    window.addEventListener('mouseup', upHandler);
-  });
-}
-
-function findActiveCellAt(x, y) {
-  const cells = document.querySelectorAll(`.cell[data-row="${currentRow}"]`);
-  for (const c of cells) {
-    const rect = c.getBoundingClientRect();
-    if (x >= rect.left - 6 && x <= rect.right + 6 && y >= rect.top - 6 && y <= rect.bottom + 6) {
-      return c;
-    }
-  }
-  return null;
-}
-
-function highlightTargetCell(x, y) {
-  clearHighlights();
-  const c = findActiveCellAt(x, y);
-  if (c) c.classList.add('drag-over');
-}
-
-function clearHighlights() {
-  document.querySelectorAll('.cell.drag-over').forEach(c => c.classList.remove('drag-over'));
-}
-
-function updateKeyboardColors() {
+function renderKeyboardStates() {
   document.querySelectorAll('.key').forEach(k => {
-    const ch = k.dataset.key;
+    const j = k.dataset.jamo;
     k.classList.remove('correct', 'present', 'absent');
-    if (keyStates[ch]) k.classList.add(keyStates[ch]);
+    if (keyStates[j]) k.classList.add(keyStates[j]);
   });
 }
 
-function setMsg(text, type = '') {
-  const box = document.getElementById('msgBox');
-  box.textContent = text;
-  box.className = 'msg-box' + (type ? ' ' + type : '');
-}
-
-function submitGuess() {
+function insertNextEmpty(jamo) {
   if (gameOver) return;
-  if (currentGuess.includes('')) {
-    setMsg('모든 빈 칸을 채워주세요!', 'error');
-    return;
-  }
-  const joined = currentGuess.join('');
-  if (!ALLOWED_SET.has(joined)) {
-    setMsg('사전에 등록되지 않은 단어입니다.', 'error');
-    return;
-  }
-
-  setMsg('');
-  const len = targetJamo.length;
-  const result = new Array(len).fill('absent');
-  const targetCopy = [...targetJamo];
-
-  for (let i = 0; i < len; i++) {
-    if (currentGuess[i] === targetCopy[i]) {
-      result[i] = 'correct';
-      targetCopy[i] = null;
-    }
-  }
-  for (let i = 0; i < len; i++) {
-    if (result[i] === 'correct') continue;
-    const foundIdx = targetCopy.indexOf(currentGuess[i]);
-    if (foundIdx !== -1) {
-      result[i] = 'present';
-      targetCopy[foundIdx] = null;
-    }
-  }
-
-  const rowCells = document.querySelectorAll(`.cell[data-row="${currentRow}"]`);
-  for (let i = 0; i < len; i++) {
-    const ch = currentGuess[i];
-    const st = result[i];
-    rowCells[i].textContent = ch;
-    rowCells[i].classList.remove('active-row', 'filled');
-    rowCells[i].classList.add(st);
-
-    const prev = keyStates[ch];
-    if (st === 'correct') keyStates[ch] = 'correct';
-    else if (st === 'present' && prev !== 'correct') keyStates[ch] = 'present';
-    else if (st === 'absent' && !prev) keyStates[ch] = 'absent';
-  }
-  updateKeyboardColors();
-
-  const isWin = result.every(r => r === 'correct');
-  if (isWin) {
-    finishRound(true, currentRow + 1);
-    return;
-  }
-
-  currentRow++;
-  const left = MAX_TRIES - currentRow;
-  document.getElementById('tryInfo').textContent = `남은 기회: ${left} / ${MAX_TRIES}회`;
-
-  if (currentRow >= MAX_TRIES) {
-    finishRound(false, MAX_TRIES);
-  } else {
-    currentGuess = new Array(len).fill('');
+  const idx = currentGuess.findIndex(v => v === '');
+  if (idx !== -1) {
+    currentGuess[idx] = jamo;
     renderBoard();
   }
 }
 
-function finishRound(isWin, attempts) {
-  gameOver = true;
-  document.getElementById('activeControls').style.display = 'none';
-  document.getElementById('btnNext').style.display = 'block';
+function attachPointerDrag(el, jamo) {
+  let startX = 0, startY = 0, moved = false, ghost = null, hoveredCell = null;
 
-  if (isWin) {
-    setMsg(`🎉 정답입니다! 「${targetWord}」 (${attempts}회 만에 성공)`, 'success');
-  } else {
-    setMsg(`아쉽습니다! 정답은 「${targetWord}」 (${targetJamo.join('')}) 입니다.`, 'error');
-  }
+  const onStart = (cx, cy) => {
+    if (gameOver) return;
+    startX = cx; startY = cy; moved = false;
+  };
 
-  if (currentUser) {
-    currentUser.played += 1;
-    if (isWin) {
-      currentUser.solved += 1;
-      currentUser.totalAttempts += attempts;
+  const onMove = (cx, cy) => {
+    if (gameOver) return;
+    if (!moved && Math.hypot(cx - startX, cy - startY) > 7) {
+      moved = true;
+      ghost = document.createElement('div');
+      ghost.className = 'ghost-tile';
+      ghost.textContent = jamo;
+      document.body.appendChild(ghost);
     }
-    syncUserToServer();
+    if (moved && ghost) {
+      ghost.style.left = cx + 'px';
+      ghost.style.top = cy + 'px';
+
+      if (hoveredCell) hoveredCell.classList.remove('drag-over');
+      hoveredCell = null;
+      const target = document.elementFromPoint(cx, cy - 28);
+      if (target && target.classList.contains('cell') && Number(target.dataset.row) === currentAttempt) {
+        hoveredCell = target;
+        hoveredCell.classList.add('drag-over');
+      }
+    }
+  };
+
+  const onEnd = () => {
+    if (hoveredCell) {
+      const col = Number(hoveredCell.dataset.col);
+      hoveredCell.classList.remove('drag-over');
+      currentGuess[col] = jamo;
+      renderBoard();
+    } else if (!moved) {
+      insertNextEmpty(jamo);
+    }
+    if (ghost) { ghost.remove(); ghost = null; }
+    hoveredCell = null;
+    moved = false;
+  };
+
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) onStart(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  el.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) {
+      e.preventDefault();
+      onMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  el.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    onEnd();
+  });
+
+  el.addEventListener('mousedown', (e) => {
+    onStart(e.clientX, e.clientY);
+    const mm = (ev) => onMove(ev.clientX, ev.clientY);
+    const mu = () => {
+      window.removeEventListener('mousemove', mm);
+      window.removeEventListener('mouseup', mu);
+      onEnd();
+    };
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', mu);
+  });
+}
+
+function handleClear() {
+  if (gameOver) return;
+  for (let i = currentGuess.length - 1; i >= 0; i--) {
+    if (currentGuess[i] !== '') {
+      currentGuess[i] = '';
+      renderBoard();
+      showToast('');
+      return;
+    }
   }
 }
 
-async function syncUserToServer() {
-  if (!currentUser || !GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('PLACEHOLDER')) return;
-  try {
-    const params = new URLSearchParams({
-      action: 'update',
-      name: currentUser.name,
-      password: currentUser.password,
-      played: currentUser.played,
-      solved: currentUser.solved,
-      totalAttempts: currentUser.totalAttempts,
-      usedWords: currentUser.usedWords || ''
-    });
-    await fetch(`${GOOGLE_SCRIPT_URL}?${params.toString()}`);
-  } catch (e) {}
+function evaluateGuess(guess, target) {
+  const len = target.length;
+  const states = new Array(len).fill('absent');
+  const counts = {};
+  target.forEach(ch => { counts[ch] = (counts[ch] || 0) + 1; });
+
+  for (let i = 0; i < len; i++) {
+    if (guess[i] === target[i]) {
+      states[i] = 'correct';
+      counts[guess[i]]--;
+    }
+  }
+  for (let i = 0; i < len; i++) {
+    if (states[i] !== 'correct' && counts[guess[i]] > 0) {
+      states[i] = 'present';
+      counts[guess[i]]--;
+    }
+  }
+  return states;
 }
 
-async function handleLogin() {
-  const name = document.getElementById('loginName').value.trim();
-  const pw = document.getElementById('loginPw').value.trim();
-  const errEl = document.getElementById('authErr');
-  if (!name || !pw) {
-    errEl.textContent = '계정명과 비밀번호를 모두 입력해 주세요.';
+function handleSubmit() {
+  if (gameOver) return;
+  if (currentGuess.includes('')) {
+    showToast('빈 칸을 모두 채워주세요.');
     return;
   }
-  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('PLACEHOLDER')) {
+  const joined = currentGuess.join('');
+  if (ALLOWED_SET.size > 0 && !ALLOWED_SET.has(joined)) {
+    showToast('사전에 없는 단어입니다.');
+    return;
+  }
+
+  const guessCopy = [...currentGuess];
+  const states = evaluateGuess(guessCopy, targetJamo);
+  historyRows.push({ jamo: guessCopy, states: states });
+
+  const priority = { correct: 3, present: 2, absent: 1 };
+  guessCopy.forEach((ch, idx) => {
+    const st = states[idx];
+    const prev = keyStates[ch];
+    if (!prev || priority[st] > priority[prev]) {
+      keyStates[ch] = st;
+    }
+  });
+
+  currentAttempt++;
+  const left = MAX_ATTEMPTS - currentAttempt;
+  document.getElementById('chanceInfo').textContent = `남은 기회: ${left} / ${MAX_ATTEMPTS}회`;
+
+  const isWin = states.every(s => s === 'correct');
+  if (isWin) {
+    gameOver = true;
+    showToast(`🎉 정답입니다! (${targetWord}) — ${currentAttempt}회 만에 성공!`, 'success');
+    recordResult(true, currentAttempt);
+  } else if (currentAttempt >= MAX_ATTEMPTS) {
+    gameOver = true;
+    showToast(`😢 아쉽습니다! 정답은 [${targetWord}] (${targetJamo.join('')}) 입니다.`);
+    recordResult(false, 0);
+  } else {
+    currentGuess = new Array(targetJamo.length).fill('');
+    showToast('');
+  }
+
+  renderBoard();
+  renderKeyboardStates();
+  renderControls();
+}
+
+function handleGiveup() {
+  if (gameOver) return;
+  gameOver = true;
+  showToast(`🏳️ 포기했습니다. 정답은 [${targetWord}] (${targetJamo.join('')}) 입니다.`);
+  recordResult(false, 0);
+  renderBoard();
+  renderControls();
+}
+
+function recordResult(solved, attempts) {
+  if (!currentUser) return;
+  currentUser.played += 1;
+  if (solved) {
+    currentUser.solved += 1;
+    currentUser.totalAttempts += attempts;
+  }
+  syncUserToServer();
+}
+
+function syncUserToServer() {
+  if (!currentUser || !GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('http')) return;
+  const usedStr = Array.from(currentUser.usedSet).join(',');
+  const qs = new URLSearchParams({
+    action: 'update',
+    name: currentUser.name,
+    password: currentUser.password,
+    played: String(currentUser.played),
+    solved: String(currentUser.solved),
+    totalAttempts: String(currentUser.totalAttempts),
+    usedWords: usedStr
+  });
+  fetch(`${GOOGLE_SCRIPT_URL}?${qs.toString()}`).catch(() => {});
+}
+
+// 로그인 처리
+const inputName = document.getElementById('inputName');
+const inputPw = document.getElementById('inputPw');
+inputName.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); inputPw.focus(); }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = inputName.value.trim();
+  const password = inputPw.value.trim();
+  const errEl = document.getElementById('loginErr');
+  const btn = document.getElementById('btnLoginSubmit');
+
+  if (!name || password.length < 4) {
+    errEl.textContent = '계정명과 4자리 이상 비밀번호를 입력해 주세요.';
+    return;
+  }
+  if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('http')) {
     errEl.textContent = '구글 웹 앱 URL이 설정되지 않았습니다.';
     return;
   }
 
-  const btn = document.getElementById('btnLoginSubmit');
+  errEl.textContent = '';
   btn.disabled = true;
   btn.textContent = '접속 확인 중...';
-  errEl.textContent = '';
 
   try {
-    const params = new URLSearchParams({ action: 'login', name, password: pw });
-    const res = await fetch(`${GOOGLE_SCRIPT_URL}?${params.toString()}`);
+    const qs = new URLSearchParams({ action: 'login', name, password });
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?${qs.toString()}`);
     const data = await res.json();
-    if (data.status === 'ok' && data.user) {
-      currentUser = {
-        name: data.user.name,
-        password: pw,
-        played: Number(data.user.played || 0),
-        solved: Number(data.user.solved || 0),
-        totalAttempts: Number(data.user.totalAttempts || 0),
-        usedWords: String(data.user.usedWords || '')
-      };
-      document.getElementById('btnUser').textContent = `👤 ${currentUser.name}`;
-      document.getElementById('authModal').classList.add('hidden');
-      startNewGame();
-    } else {
+    if (data.status !== 'ok' || !data.user) {
       errEl.textContent = data.message || '로그인에 실패했습니다.';
+      btn.disabled = false;
+      btn.textContent = '접속하기';
+      return;
     }
+
+    const usedSet = new Set();
+    if (data.user.usedWords) {
+      String(data.user.usedWords).split(',').forEach(v => {
+        const n = parseInt(v, 10);
+        if (!isNaN(n)) usedSet.add(n);
+      });
+    }
+
+    currentUser = {
+      name: data.user.name,
+      password: password,
+      played: Number(data.user.played || 0),
+      solved: Number(data.user.solved || 0),
+      totalAttempts: Number(data.user.totalAttempts || 0),
+      usedSet: usedSet
+    };
+
+    document.getElementById('btnUser').textContent = `👤 ${currentUser.name}`;
+    document.getElementById('loginModal').classList.add('hidden');
+    updateFooter();
+    startNewGame(true);
   } catch (err) {
     errEl.textContent = '서버 통신 오류: ' + err.message;
   } finally {
     btn.disabled = false;
     btn.textContent = '접속하기';
   }
-}
+});
 
-async function openLeaderboard() {
+document.getElementById('btnUser').onclick = () => {
+  document.getElementById('loginModal').classList.remove('hidden');
+};
+
+document.getElementById('btnLeaderboard').onclick = async () => {
   const modal = document.getElementById('rankModal');
   const body = document.getElementById('rankBody');
   modal.classList.remove('hidden');
-  body.innerHTML = '순위를 불러오는 중...';
-
-  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('PLACEHOLDER')) {
-    body.innerHTML = '구글 웹 앱 URL이 연결되지 않았습니다.';
-    return;
-  }
+  body.innerHTML = '리더보드 불러오는 중...';
 
   try {
     const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=rank`);
     const data = await res.json();
-    if (data.status === 'ok' && Array.isArray(data.leaderboard)) {
-      if (data.leaderboard.length === 0) {
-        body.innerHTML = '아직 등록된 플레이 기록이 없습니다.';
-        return;
-      }
-      let html = '<table class="rank-table"><thead><tr><th>순위</th><th>계정</th><th>플레이</th><th>정답률</th><th>평균시도</th></tr></thead><tbody>';
-      data.leaderboard.forEach((u, idx) => {
-        const rate = u.played > 0 ? Math.round((u.solved / u.played) * 100) + '%' : '-';
-        const avg = u.solved > 0 ? (u.totalAttempts / u.solved).toFixed(1) + '회' : '-';
-        const isMe = currentUser && currentUser.name === u.name ? ' class="rank-me"' : '';
-        html += `<tr${isMe}><td>${idx + 1}</td><td>${u.name}</td><td>${u.played}판</td><td>${rate}</td><td>${avg}</td></tr>`;
-      });
-      html += '</tbody></table>';
-      body.innerHTML = html;
-    } else {
-      body.innerHTML = '순위 데이터를 불러오지 못했습니다.';
+    const list = data.leaderboard || [];
+    if (!list.length) {
+      body.innerHTML = '<p style="text-align:center;">아직 등록된 기록이 없습니다.</p>';
+      return;
     }
+    let html = '<table class="rank-table"><thead><tr><th>순위</th><th>계정명</th><th>플레이</th><th>정답률</th><th>평균시도</th></tr></thead><tbody>';
+    list.forEach((u, idx) => {
+      const rate = u.played > 0 ? Math.round((u.solved / u.played) * 100) : 0;
+      const avg = u.solved > 0 ? (u.totalAttempts / u.solved).toFixed(1) + '회' : '-';
+      const isMe = currentUser && currentUser.name === u.name ? ' class="me"' : '';
+      html += `<tr${isMe}><td>${idx + 1}</td><td>${u.name}</td><td>${u.played}판</td><td>${rate}%</td><td>${avg}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    body.innerHTML = html;
   } catch (e) {
-    body.innerHTML = '통신 오류가 발생했습니다.';
+    body.innerHTML = '<p style="color:#dc2626;text-align:center;">불러오기 실패</p>';
   }
-}
+};
 
-function bindEvents() {
-  document.getElementById('btnClear').addEventListener('click', () => {
-    if (gameOver) return;
-    currentGuess = new Array(targetJamo.length).fill('');
-    setMsg('');
-    renderBoard();
-  });
+document.getElementById('btnCloseRank').onclick = () => {
+  document.getElementById('rankModal').classList.add('hidden');
+};
 
-  document.getElementById('btnGiveup').addEventListener('click', () => {
-    if (gameOver) return;
-    finishRound(false, MAX_TRIES);
-  });
+window.addEventListener('keydown', (e) => {
+  if (!document.getElementById('loginModal').classList.contains('hidden')) return;
+  if (!document.getElementById('rankModal').classList.contains('hidden')) return;
+  if (e.key === 'Backspace') handleClear();
+  else if (e.key === 'Enter') {
+    if (gameOver) startNewGame(true);
+    else handleSubmit();
+  }
+});
 
-  document.getElementById('btnSubmit').addEventListener('click', submitGuess);
-  document.getElementById('btnNext').addEventListener('click', startNewGame);
-
-  document.getElementById('authForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    handleLogin();
-  });
-  document.getElementById('loginName').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      document.getElementById('loginPw').focus();
-    }
-  });
-  document.getElementById('loginPw').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleLogin();
-    }
-  });
-
-  document.getElementById('btnUser').addEventListener('click', () => {
-    document.getElementById('authErr').textContent = '';
-    document.getElementById('authModal').classList.remove('hidden');
-  });
-
-  document.getElementById('btnRank').addEventListener('click', openLeaderboard);
-  document.getElementById('btnRankClose').addEventListener('click', () => {
-    document.getElementById('rankModal').classList.add('hidden');
-  });
-}
-
-initDataAndGame();
+loadExternalScripts();
 </script>
 </body>
 </html>
